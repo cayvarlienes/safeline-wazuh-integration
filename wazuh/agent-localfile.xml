@@ -1,0 +1,16 @@
+<!--
+    SafeLine WAF - Wazuh Agent Log Collection
+
+    Collects normalized JSON security events generated
+    by the SafeLine Python Log Collector.
+
+    Add this localfile block inside the existing
+    ossec_config section of the Wazuh Agent configuration.
+
+    Configuration file: /var/ossec/etc/ossec.conf
+-->
+
+<localfile>
+    <log_format>json</log_format>
+    <location>/var/log/safeline/attack-events.json</location>
+</localfile>

@@ -1,0 +1,11 @@
+# Python dependencies for the SafeLine WAF collector.
+#
+# Recommended installation on Ubuntu 24.04 LTS:
+# sudo apt install python3-requests python3-urllib3
+#
+# Ubuntu packages may include backported security fixes.
+# For pip-based installations, use an isolated virtual environment
+# and review dependencies for known vulnerabilities before deployment.
+
+requests
+urllib3

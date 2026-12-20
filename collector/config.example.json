@@ -1,0 +1,10 @@
+{
+    "api_url": "https://safeline.example.com:9443/api/open/records",
+    "api_token": "YOUR_SAFELINE_API_TOKEN",
+    "state_db": "/var/lib/safeline-collector/state.db",
+    "log_file": "/var/log/safeline/attack-events.json",
+    "page_size": 100,
+    "request_timeout": 30,
+    "verify_ssl": true,
+    "poll_interval": 10
+}

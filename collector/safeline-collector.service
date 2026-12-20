@@ -1,0 +1,63 @@
+
+[Unit]
+Description=SafeLine WAF Security Event Collector
+Documentation=https://github.com/chaitin/SafeLine
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+
+# Run the collector with a dedicated, unprivileged account.
+User=safeline-collector
+Group=safeline-collector
+
+# Application configuration.
+WorkingDirectory=/opt/safeline-collector
+ExecStart=/usr/bin/python3 -u /opt/safeline-collector/collector.py --config /opt/safeline-collector/config.json
+
+# Service reliability.
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+# File permission management.
+UMask=0027
+
+# Persistent state and log directories.
+StateDirectory=safeline-collector
+StateDirectoryMode=0750
+LogsDirectory=safeline
+LogsDirectoryMode=0750
+
+# Filesystem isolation.
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+# Restrict writable filesystem locations.
+ReadWritePaths=/var/lib/safeline-collector /var/log/safeline
+
+# Privilege escalation protection.
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Kernel and system protection.
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+
+# Restrict socket address families.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# Journal-based service logging.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=safeline-collector
+
+[Install]
+WantedBy=multi-user.target

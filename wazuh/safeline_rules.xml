@@ -1,0 +1,130 @@
+<!--
+    SafeLine WAF - Wazuh SIEM Custom Detection Rules
+
+    Purpose:
+        Detect and classify normalized SafeLine WAF
+        security events ingested by the Wazuh Agent.
+
+    Integration:
+        SafeLine REST API
+        Python Log Collector
+        JSON Lines Log File
+        Wazuh Agent
+        Wazuh Manager
+
+    Supported Detection Categories:
+        - Generic SafeLine Attack Events
+        - Blocked Web Attacks
+        - SQL Injection
+        - Cross-Site Scripting
+        - OS Command Injection
+        - File Inclusion
+
+    Custom Rule ID Range:
+        100500 - 100506
+
+    Installation:
+        /var/ossec/etc/rules/safeline_rules.xml
+
+    Notes:
+        Verify that the custom rule IDs do not conflict
+        with existing rules before installation.
+
+        Rule levels represent lab-specific alert priorities
+        and should be adjusted to organizational requirements.
+
+        WAF detections do not necessarily indicate
+        successful exploitation or system compromise.
+-->
+
+<group name="safeline,waf,web_attack,">
+
+    <!--
+        Rule ID: 100500
+        Purpose: Identify normalized SafeLine WAF events
+        and establish the parent rule for attack classification.
+    -->
+
+    <rule id="100500" level="3">
+        <decoded_as>json</decoded_as>
+        <field name="integration">^safeline$</field>
+        <description>SafeLine WAF: Attack Event Detected</description>
+        <group>safeline_attack,</group>
+    </rule>
+
+
+    <!--
+        Rule ID: 100504
+        Purpose: Identify web attack events reported
+        as blocked by SafeLine WAF.
+    -->
+
+    <rule id="100504" level="8">
+        <if_sid>100500</if_sid>
+        <field name="action_name">^blocked$</field>
+        <description>SafeLine WAF: Web Attack Blocked - $(attack_name) from $(src_ip)</description>
+        <group>web_attack_blocked,</group>
+    </rule>
+
+
+    <!--
+        Rule ID: 100501
+        Purpose: Identify SQL Injection attempts
+        classified by the SafeLine SQL Injection module.
+    -->
+
+    <rule id="100501" level="12">
+        <if_sid>100500</if_sid>
+        <field name="module">^m_sqli$</field>
+        <description>SafeLine WAF: SQL Injection Detected from $(src_ip) targeting $(host) - Action: $(action_name)</description>
+        <group>sql_injection,</group>
+    </rule>
+
+
+    <!--
+        Rule ID: 100502
+        Purpose: Identify Cross-Site Scripting attempts
+        classified by the SafeLine XSS detection module.
+    -->
+
+    <rule id="100502" level="10">
+        <if_sid>100500</if_sid>
+        <field name="module">^m_xss$</field>
+        <description>SafeLine WAF: Cross-Site Scripting Detected from $(src_ip) targeting $(host) - Action: $(action_name)</description>
+        <group>xss,</group>
+    </rule>
+
+
+    <!--
+        Rule ID: 100505
+        Purpose: Identify potential OS Command Injection
+        attempts classified by SafeLine WAF.
+    -->
+
+    <rule id="100505" level="13">
+        <if_sid>100500</if_sid>
+        <field name="module">^m_cmd_injection$</field>
+        <description>SafeLine WAF: OS Command Injection Detected from $(src_ip) targeting $(host) - Action: $(action_name)</description>
+        <group>command_injection,</group>
+    </rule>
+
+
+    <!--
+        Rule ID: 100506
+        Purpose: Identify potential File Inclusion attempts
+        classified by the SafeLine File Inclusion module.
+
+        Depending on the application behavior, these events
+        may also involve Path Traversal techniques.
+        The WAF classification alone does not confirm
+        successful file access or inclusion.
+    -->
+
+    <rule id="100506" level="12">
+        <if_sid>100500</if_sid>
+        <field name="module">^m_file_include$</field>
+        <description>SafeLine WAF: File Inclusion Detected from $(src_ip) targeting $(host) - Action: $(action_name)</description>
+        <group>file_inclusion,</group>
+    </rule>
+
+</group>
